@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<!-- saved from url=(0199)file:///Users/bruno.esteves/Library/CloudStorage/OneDrive-GloboComunicac%CC%A7a%CC%83oeParticipac%CC%A7o%CC%83essa/Comunicac%CC%A7o%CC%83es%20Unificadas/00_UC/X_OUTROS/KPIs/dashboard_chamados_11.html -->
+<html lang="pt-BR"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Comunicações Unificadas Globo</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1e40af;
+            --primary-dark: #1e3a8a;
+            --accent: #f97316;
+            --accent-light: #fed7aa;
+            --success: #16a34a;
+            --warning: #ea580c;
+            --danger: #dc2626;
+            --neutral-dark: #1f2937;
+            --neutral: #6b7280;
+            --neutral-light: #f3f4f6;
+            --border: #e5e7eb;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.07), 0 10px 13px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            color: var(--neutral-dark);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--primary);
+        }
+
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            color: var(--primary-dark);
+            font-weight: 700;
+        }
+
+        header p {
+            color: var(--neutral);
+            font-size: 14px;
+        }
+
+        .upload-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            display: none;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(30, 64, 175, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--neutral-light);
+            color: var(--neutral-dark);
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .status-text {
+            font-size: 13px;
+            color: var(--neutral);
+            font-weight: 500;
+        }
+
+        .filters-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .filters-section h2 {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: var(--primary-dark);
+            font-weight: 700;
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--neutral-dark);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        select, input {
+            padding: 10px 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            border-top: 4px solid var(--primary);
+        }
+
+        .card.accent {
+            border-top-color: var(--accent);
+        }
+
+        .card.success {
+            border-top-color: var(--success);
+        }
+
+        .card.warning {
+            border-top-color: var(--warning);
+        }
+
+        .card.danger {
+            border-top-color: var(--danger);
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--neutral);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .card-value {
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            color: var(--neutral);
+        }
+
+        .card-trend {
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .trend-up {
+            color: var(--success);
+        }
+
+        .trend-down {
+            color: var(--warning);
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            border-top: 4px solid var(--primary);
+        }
+
+        .chart-container h3 {
+            font-size: 16px;
+            margin-bottom: 20px;
+            color: var(--primary-dark);
+            font-weight: 700;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 350px;
+            margin-bottom: 10px;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            border-top: 4px solid var(--primary);
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        table thead {
+            background: var(--neutral-light);
+            border-bottom: 2px solid var(--border);
+        }
+
+        table th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 700;
+            color: var(--neutral-dark);
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        table tbody tr:hover {
+            background: var(--neutral-light);
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: var(--neutral);
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            border-left: 4px solid;
+        }
+
+        .alert-success {
+            background: #dcfce7;
+            color: #166534;
+            border-color: var(--success);
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border-color: var(--danger);
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            color: #1e40af;
+            border-color: var(--primary);
+        }
+
+        .alert-warning {
+            background: #fed7aa;
+            color: #92400e;
+            border-color: var(--warning);
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1200px) {
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-primary {
+            background: #dbeafe;
+            color: var(--primary);
+        }
+
+        .badge-success {
+            background: #dcfce7;
+            color: var(--success);
+        }
+
+        .badge-warning {
+            background: #fed7aa;
+            color: #92400e;
+        }
+
+        .badge-danger {
+            background: #fee2e2;
+            color: var(--danger);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--neutral);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-btn:hover {
+            color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .comparison-item {
+            background: var(--neutral-light);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .comparison-item.up {
+            border-left-color: var(--success);
+        }
+
+        .comparison-item.down {
+            border-left-color: var(--danger);
+        }
+
+        .comparison-label {
+            font-size: 12px;
+            color: var(--neutral);
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .comparison-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--neutral-dark);
+        }
+
+        .comparison-change {
+            font-size: 12px;
+            margin-top: 5px;
+            font-weight: 600;
+        }
+
+        .anomaly-item {
+            background: #fee2e2;
+            border-left: 4px solid var(--danger);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .anomaly-level {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .anomaly-critical {
+            background: var(--danger);
+            color: white;
+        }
+
+        .anomaly-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .btn, .filters-section, .upload-section, .tabs {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Dashboard de Chamados - Comunicações Unificadas</h1>
+            <p>Análise de tickets - CATV, IPTV, Telefonia, Videoconferência, Lives e Eventos</p>
+        </header>
+
+        <div class="upload-section fade-in">
+            <div class="file-input-wrapper">
+                <input type="file" id="fileInput" accept=".xlsx,.xls">
+                <button class="btn btn-primary" onclick="document.getElementById(&#39;fileInput&#39;).click()">
+                    📤 Carregar Arquivo Excel
+                </button>
+            </div>
+            <span id="statusText" class="status-text">Nenhum arquivo carregado</span>
+            <button class="btn btn-secondary" onclick="printDashboard()" style="display:none;" id="printBtn" title="Imprimir ou salvar como PDF (Ctrl+P)">
+                🖨️ Imprimir
+            </button>
+        </div>
+
+        <div id="alertContainer"></div>
+
+        <div id="filtersSection" style="display: none;" class="fade-in">
+            <div class="filters-section">
+                <h2>🎯 Filtros</h2>
+                <div class="filters-grid">
+                    <div class="filter-group">
+                        <label for="yearFilter">Ano</label>
+                        <select id="yearFilter" onchange="applyFilters()">
+                            <option value="">Todos os Anos</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="monthFilter">Mês</label>
+                        <select id="monthFilter" onchange="applyFilters()">
+                            <option value="">Todos os Meses</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="queueFilter">Fila de Serviço</label>
+                        <select id="queueFilter" onchange="applyFilters()">
+                            <option value="">Todas as Filas</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="typeFilter">Tipo de Tarefa</label>
+                        <select id="typeFilter" onchange="applyFilters()">
+                            <option value="">Todos os Tipos</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="filter-actions" style="margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="applyFilters()">🔄 Aplicar Filtros</button>
+                    <button class="btn btn-secondary" onclick="resetFilters()">↺ Limpar Filtros</button>
+                </div>
+            </div>
+
+            <!-- ABAS PRINCIPAIS -->
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab(&#39;overview&#39;)">📊 Visão Geral</button>
+                <button class="tab-btn" onclick="switchTab(&#39;comparison&#39;)">📈 Comparação Períodos</button>
+                <button class="tab-btn" onclick="switchTab(&#39;sla&#39;)">⏱️ SLA &amp; Impacto</button>
+                <button class="tab-btn" onclick="switchTab(&#39;anomalies&#39;)">⚠️ Anomalias</button>
+            </div>
+
+            <!-- TAB 1: VISÃO GERAL -->
+            <div id="tab-overview" class="tab-content active">
+                <div class="dashboard-grid">
+                    <div class="card fade-in">
+                        <div class="card-title">Total de Chamados</div>
+                        <div class="card-value" id="totalTickets">0</div>
+                        <div class="card-subtitle">no período selecionado</div>
+                    </div>
+                    <div class="card accent fade-in">
+                        <div class="card-title">Média Mensal</div>
+                        <div class="card-value" id="avgMonthly">0</div>
+                        <div class="card-subtitle">chamados por mês</div>
+                    </div>
+                    <div class="card success fade-in">
+                        <div class="card-title">Maior Pico</div>
+                        <div class="card-value" id="maxPeak">0</div>
+                        <div class="card-subtitle" id="maxPeakMonth">em -</div>
+                        <div class="card-trend trend-up" id="peakTrend"></div>
+                    </div>
+                    <div class="card warning fade-in">
+                        <div class="card-title">Menor Atividade</div>
+                        <div class="card-value" id="minDrop">0</div>
+                        <div class="card-subtitle" id="minDropMonth">em -</div>
+                        <div class="card-trend trend-down" id="dropTrend"></div>
+                    </div>
+                </div>
+
+                <div class="two-column">
+                    <div class="chart-container fade-in">
+                        <h3>📈 Evolução de Chamados (Mensal)</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-container fade-in">
+                        <h3>🏢 Volume por Fila</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="queueChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="two-column">
+                    <div class="chart-container fade-in">
+                        <h3>📋 Distribuição por Tipo de Tarefa</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="typeChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-container fade-in">
+                        <h3>⚠️ Distribuição por Prioridade</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="priorityChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-container fade-in">
+                    <h3 style="font-size: 16px; margin-bottom: 20px; color: var(--primary-dark); font-weight: 700;">
+                        📊 Resumo de Chamados por Fila
+                    </h3>
+                    <table id="summaryTable">
+                        <thead>
+                            <tr>
+                                <th>Fila/Local</th>
+                                <th>Total de Chamados</th>
+                                <th>% do Total</th>
+                                <th>Média/Mês</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="summaryTableBody">
+                            <tr><td colspan="5" class="no-data">Carregue um arquivo para ver os dados</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 2: COMPARAÇÃO PERÍODOS -->
+            <div id="tab-comparison" class="tab-content">
+                <div class="chart-container fade-in">
+                    <h3>📊 Comparação: Período Selecionado vs Período Anterior</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="comparisonChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="comparison-grid" id="comparisonMetrics">
+                    <!-- Preenchido dinamicamente -->
+                </div>
+
+                <div class="table-container fade-in">
+                    <h3 style="font-size: 16px; margin-bottom: 20px; color: var(--primary-dark); font-weight: 700;">
+                        📈 Análise por Serviço Impactado
+                    </h3>
+                    <table id="serviceTable">
+                        <thead>
+                            <tr>
+                                <th>Serviço</th>
+                                <th>Chamados</th>
+                                <th>% Crescimento</th>
+                                <th>Tendência</th>
+                            </tr>
+                        </thead>
+                        <tbody id="serviceTableBody">
+                            <tr><td colspan="4" class="no-data">Carregue um arquivo para ver os dados</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 3: SLA & IMPACTO -->
+            <div id="tab-sla" class="tab-content">
+                <div class="dashboard-grid">
+                    <div class="card danger fade-in">
+                        <div class="card-title">SLA Violado</div>
+                        <div class="card-value" id="slaViolated">0</div>
+                        <div class="card-subtitle">chamados com SLA rompido</div>
+                    </div>
+                    <div class="card success fade-in">
+                        <div class="card-title">SLA Cumprido</div>
+                        <div class="card-value" id="slaCompliant">0</div>
+                        <div class="card-subtitle">dentro do prazo</div>
+                    </div>
+                    <div class="card accent fade-in">
+                        <div class="card-title">% de Cumprimento</div>
+                        <div class="card-value" id="slaPercentage">0%</div>
+                        <div class="card-subtitle">taxa de conformidade</div>
+                    </div>
+                    <div class="card warning fade-in">
+                        <div class="card-title">Tempo Médio Resolução</div>
+                        <div class="card-value" id="avgResolution">0</div>
+                        <div class="card-subtitle">minutos de negócio</div>
+                    </div>
+                </div>
+
+                <div class="two-column">
+                    <div class="chart-container fade-in">
+                        <h3>📊 Taxa de Conformidade SLA por Fila</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="slaComplianceChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-container fade-in">
+                        <h3>🎯 Impacto dos Chamados</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="impactChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-container fade-in">
+                    <h3 style="font-size: 16px; margin-bottom: 20px; color: var(--primary-dark); font-weight: 700;">
+                        🔴 Maiores Impactos Registrados
+                    </h3>
+                    <table id="impactTable">
+                        <thead>
+                            <tr>
+                                <th>Serviço Impactado</th>
+                                <th>Quantidade</th>
+                                <th>% Críticos</th>
+                                <th>Impacto Médio</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="impactTableBody">
+                            <tr><td colspan="5" class="no-data">Carregue um arquivo para ver os dados</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 4: ANOMALIAS -->
+            <div id="tab-anomalies" class="tab-content">
+                <div id="anomaliesContainer">
+                    <!-- Preenchido dinamicamente -->
+                </div>
+            </div>
+        </div>
+
+        <div id="emptyState" class="no-data fade-in">
+            <h3 style="color: var(--neutral-dark); margin-bottom: 8px;">Nenhum arquivo carregado</h3>
+            <p>Clique em "Carregar Arquivo Excel" para começar</p>
+        </div>
+    </div>
+
+    <script>
+        let currentData = [];
+        let allData = [];
+        let chartInstances = {};
+        let dateColumn = 'Criação em';
+        let queueColumn = 'Grupo Designado';
+        let typeColumn = 'Tipo de tarefa';
+        let serviceColumn = 'Serviço Impactado';
+        let slaColumn = 'O SLA foi violado';
+        let impactColumn = 'Impacto';
+        let durationColumn = 'Duração dos negócios';
+        let priorityColumn = 'Prioridade';
+
+        const monthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+            'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
+        function formatDate(date) {
+            if (!date || isNaN(date.getTime())) return '-';
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const year = date.getFullYear();
+            return `${day}/${month}/${year}`;
+        }
+
+        function formatDateTime(date) {
+            if (!date || isNaN(date.getTime())) return '-';
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const year = date.getFullYear();
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            return `${day}/${month}/${year} ${hours}:${minutes}`;
+        }
+
+        // Função para detectar automaticamente colunas de data
+        function detectDateColumns(data) {
+            if (!data || data.length === 0) return [];
+            
+            const firstRow = data[0];
+            const dateColumns = [];
+            const datePatterns = /date|data|em|criação|encerrado|rompido|resolução/i;
+            
+            Object.keys(firstRow).forEach(colName => {
+                // Verificar pelo nome da coluna
+                if (datePatterns.test(colName)) {
+                    dateColumns.push(colName);
+                    return;
+                }
+                
+                // Verificar pelo conteúdo (amostragem dos primeiros 5 registros)
+                let isDateColumn = false;
+                for (let i = 0; i < Math.min(5, data.length); i++) {
+                    const value = data[i][colName];
+                    if (value && isDateFormat(value.toString())) {
+                        isDateColumn = true;
+                        break;
+                    }
+                }
+                
+                if (isDateColumn && !dateColumns.includes(colName)) {
+                    dateColumns.push(colName);
+                }
+            });
+            
+            return dateColumns;
+        }
+
+        // Função auxiliar para detectar formato de data
+        function isDateFormat(str) {
+            if (!str) return false;
+            const datePattern = /^\d{1,4}[-\/]\d{1,2}[-\/]\d{1,4}|^\d{4}-\d{2}-\d{2}T/;
+            return datePattern.test(str.trim());
+        }
+
+        // Detectar colunas por padrão de nome
+        function detectColumns(firstRow) {
+            const cols = Object.keys(firstRow);
+            const detectedCols = {};
+
+            // Detectar coluna de data (a primeira encontrada)
+            const dateCols = detectDateColumns([firstRow]);
+            if (dateCols.length > 0) {
+                dateColumn = dateCols[0];
+            }
+
+            // Detectar coluna de fila
+            const queuePatterns = /fila|queue|designado|grupo|departamento|area/i;
+            detectedCols.queue = cols.find(c => queuePatterns.test(c)) || 'Grupo Designado';
+
+            // Detectar coluna de tipo
+            const typePatterns = /tipo|type|categoria|class/i;
+            detectedCols.type = cols.find(c => typePatterns.test(c)) || 'Tipo de tarefa';
+
+            // Detectar coluna de serviço
+            const servicePatterns = /serviço|service|impactado/i;
+            detectedCols.service = cols.find(c => servicePatterns.test(c)) || 'Serviço Impactado';
+
+            // Detectar coluna de SLA
+            const slaPatterns = /sla|violado/i;
+            detectedCols.sla = cols.find(c => slaPatterns.test(c)) || 'O SLA foi violado';
+
+            // Detectar coluna de impacto
+            const impactPatterns = /impacto|impact|severidade/i;
+            detectedCols.impact = cols.find(c => impactPatterns.test(c)) || 'Impacto';
+
+            // Detectar coluna de duração
+            const durationPatterns = /duração|duration|tempo|time/i;
+            detectedCols.duration = cols.find(c => durationPatterns.test(c)) || 'Duração dos negócios';
+
+            // Detectar coluna de prioridade
+            const priorityPatterns = /prioridade|priority/i;
+            detectedCols.priority = cols.find(c => priorityPatterns.test(c)) || 'Prioridade';
+
+            return detectedCols;
+        }
+
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    try {
+                        const data = new Uint8Array(event.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        
+                        let jsonData = [];
+                        console.log(`📊 Processando ${workbook.SheetNames.length} planilhas...`);
+                        
+                        workbook.SheetNames.forEach(sheetName => {
+                            const worksheet = workbook.Sheets[sheetName];
+                            const sheetData = XLSX.utils.sheet_to_json(worksheet, { raw: false });
+                            console.log(`  ✓ ${sheetName}: ${sheetData.length} registros`);
+                            jsonData = jsonData.concat(sheetData);
+                        });
+                        
+                        if (jsonData.length === 0) {
+                            showAlert('Arquivo vazio. Por favor, selecione um arquivo com dados.', 'error');
+                            return;
+                        }
+
+                        // Detectar colunas automaticamente
+                        const detectedCols = detectColumns(jsonData[0]);
+                        dateColumn = detectedCols.queue ? dateColumn : dateColumn;
+                        queueColumn = detectedCols.queue;
+                        typeColumn = detectedCols.type;
+                        serviceColumn = detectedCols.service;
+                        slaColumn = detectedCols.sla;
+                        impactColumn = detectedCols.impact;
+                        durationColumn = detectedCols.duration;
+                        priorityColumn = detectedCols.priority;
+
+                        console.log('Colunas detectadas:', { dateColumn, queueColumn, typeColumn, serviceColumn, slaColumn, impactColumn, durationColumn, priorityColumn });
+
+                        // Detectar colunas de data
+                        const dateColumns = detectDateColumns(jsonData);
+                        console.log('Colunas de data detectadas:', dateColumns);
+
+                        // Processar dados com conversão de datas automática
+                        allData = jsonData.map(row => {
+                            const processedRow = { ...row };
+                            
+                            // Converter todas as colunas de data detectadas
+                            dateColumns.forEach(colName => {
+                                if (row[colName]) {
+                                    const dateStr = row[colName].toString().trim();
+                                    let dateValue = new Date(dateStr);
+                                    
+                                    if (isNaN(dateValue.getTime())) {
+                                        const parts = dateStr.split(/[\/\-\s]/);
+                                        if (parts.length >= 3) {
+                                            dateValue = new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
+                                        }
+                                    }
+                                    
+                                    processedRow[colName] = !isNaN(dateValue.getTime()) ? dateValue : null;
+                                }
+                            });
+                            
+                            return processedRow;
+                        });
+
+                        currentData = [...allData];
+                        
+                        populateFilters();
+                        applyFilters();
+                        
+                        document.getElementById('filtersSection').style.display = 'block';
+                        document.getElementById('emptyState').style.display = 'none';
+                        document.getElementById('printBtn').style.display = 'inline-flex';
+                        document.getElementById('statusText').textContent = 
+                            `✓ ${file.name} carregado com ${jsonData.length.toLocaleString('pt-BR')} registros de ${workbook.SheetNames.length} planilhas`;
+                        
+                        console.log('Colunas no arquivo:', Object.keys(jsonData[0]));
+                        showAlert(`Arquivo carregado com sucesso! ${jsonData.length.toLocaleString('pt-BR')} chamados importados de ${workbook.SheetNames.length} planilhas.`, 'success');
+                    } catch (error) {
+                        showAlert('Erro ao processar arquivo: ' + error.message, 'error');
+                        console.error(error);
+                    }
+                };
+                reader.readAsArrayBuffer(file);
+            }
+        });
+
+        function populateFilters() {
+            const years = new Set();
+            const queues = new Set();
+            const types = new Set();
+
+            allData.forEach(row => {
+                if (row[dateColumn] && !isNaN(row[dateColumn].getTime())) {
+                    years.add(row[dateColumn].getFullYear());
+                }
+                if (row[queueColumn]) {
+                    queues.add(row[queueColumn]);
+                }
+                if (row[typeColumn]) {
+                    types.add(row[typeColumn]);
+                }
+            });
+
+            const yearFilter = document.getElementById('yearFilter');
+            yearFilter.innerHTML = '<option value="">Todos os Anos</option>';
+            Array.from(years).sort().reverse().forEach(year => {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                yearFilter.appendChild(option);
+            });
+
+            const queueFilter = document.getElementById('queueFilter');
+            queueFilter.innerHTML = '<option value="">Todas as Filas</option>';
+            Array.from(queues).sort().forEach(queue => {
+                const option = document.createElement('option');
+                option.value = queue;
+                option.textContent = queue;
+                queueFilter.appendChild(option);
+            });
+
+            const typeFilter = document.getElementById('typeFilter');
+            typeFilter.innerHTML = '<option value="">Todos os Tipos</option>';
+            Array.from(types).sort().forEach(type => {
+                if (type && type !== 'NaN') {
+                    const option = document.createElement('option');
+                    option.value = type;
+                    option.textContent = type;
+                    typeFilter.appendChild(option);
+                }
+            });
+        }
+
+        function applyFilters() {
+            const year = document.getElementById('yearFilter').value;
+            const month = document.getElementById('monthFilter').value;
+            const queue = document.getElementById('queueFilter').value;
+            const type = document.getElementById('typeFilter').value;
+
+            currentData = allData.filter(row => {
+                if (!row[dateColumn] || isNaN(row[dateColumn].getTime())) return false;
+                
+                const rowYear = row[dateColumn].getFullYear().toString();
+                const rowMonth = (row[dateColumn].getMonth() + 1).toString().padStart(2, '0');
+                const rowQueue = row[queueColumn] || '';
+                const rowType = row[typeColumn] || '';
+
+                if (year && rowYear !== year) return false;
+                if (month && rowMonth !== month) return false;
+                if (queue && rowQueue !== queue) return false;
+                if (type && rowType !== type) return false;
+
+                return true;
+            });
+
+            updateMonthFilter();
+            updateDashboard();
+            updateCharts();
+            updateComparison();
+            updateSLA();
+            updateAnomalies();
+        }
+
+        function updateMonthFilter() {
+            const year = document.getElementById('yearFilter').value;
+            const monthFilter = document.getElementById('monthFilter');
+            const currentMonth = monthFilter.value;
+            
+            const months = new Set();
+            allData.forEach(row => {
+                if (row[dateColumn] && !isNaN(row[dateColumn].getTime())) {
+                    if (!year || row[dateColumn].getFullYear().toString() === year) {
+                        months.add(row[dateColumn].getMonth() + 1);
+                    }
+                }
+            });
+
+            monthFilter.innerHTML = '<option value="">Todos os Meses</option>';
+            Array.from(months).sort((a, b) => a - b).forEach(m => {
+                const option = document.createElement('option');
+                option.value = m.toString().padStart(2, '0');
+                option.textContent = monthNames[m - 1];
+                monthFilter.appendChild(option);
+            });
+
+            monthFilter.value = currentMonth;
+        }
+
+        function updateDashboard() {
+            const total = currentData.length;
+            document.getElementById('totalTickets').textContent = total.toLocaleString('pt-BR');
+
+            const monthlyData = {};
+            currentData.forEach(row => {
+                if (row[dateColumn] && !isNaN(row[dateColumn].getTime())) {
+                    const key = row[dateColumn].getFullYear() + '-' + 
+                        String(row[dateColumn].getMonth() + 1).padStart(2, '0');
+                    monthlyData[key] = (monthlyData[key] || 0) + 1;
+                }
+            });
+
+            const monthlyValues = Object.values(monthlyData);
+            const avgMonthly = monthlyValues.length > 0 ? 
+                (total / monthlyValues.length).toFixed(0) : 0;
+            document.getElementById('avgMonthly').textContent = avgMonthly;
+
+            const maxPeak = Math.max(...monthlyValues, 0);
+            const minDrop = monthlyValues.length > 0 ? Math.min(...monthlyValues) : 0;
+            
+            document.getElementById('maxPeak').textContent = maxPeak;
+            document.getElementById('minDrop').textContent = minDrop;
+
+            const maxKey = Object.keys(monthlyData).find(k => monthlyData[k] === maxPeak);
+            if (maxKey) {
+                const [year, month] = maxKey.split('-');
+                const monthName = monthNames[parseInt(month) - 1];
+                document.getElementById('maxPeakMonth').textContent = monthName + ' de ' + year;
+                document.getElementById('peakTrend').textContent = '📈 Pico registrado';
+            }
+
+            const minKey = Object.keys(monthlyData).find(k => monthlyData[k] === minDrop);
+            if (minKey) {
+                const [year, month] = minKey.split('-');
+                const monthName = monthNames[parseInt(month) - 1];
+                document.getElementById('minDropMonth').textContent = monthName + ' de ' + year;
+                document.getElementById('dropTrend').textContent = '📉 Menor atividade';
+            }
+
+            updateSummaryTable();
+        }
+
+        function updateSummaryTable() {
+            const queueData = {};
+            currentData.forEach(row => {
+                const queue = row[queueColumn] || 'Sem classificação';
+                if (!queueData[queue]) queueData[queue] = 0;
+                queueData[queue]++;
+            });
+
+            const total = currentData.length;
+            const tbody = document.getElementById('summaryTableBody');
+            tbody.innerHTML = '';
+
+            Object.entries(queueData).sort((a, b) => b[1] - a[1]).forEach(([queue, count]) => {
+                const percentage = ((count / total) * 100).toFixed(1);
+                const monthlyData = {};
+                allData.forEach(row => {
+                    if (row[queueColumn] === queue && row[dateColumn] && !isNaN(row[dateColumn].getTime())) {
+                        const key = row[dateColumn].getFullYear() + '-' + 
+                            String(row[dateColumn].getMonth() + 1).padStart(2, '0');
+                        monthlyData[key] = (monthlyData[key] || 0) + 1;
+                    }
+                });
+                const avgPerMonth = (count / (Object.keys(monthlyData).length || 1)).toFixed(1);
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${queue}</strong></td>
+                    <td>${count}</td>
+                    <td><span class="badge badge-primary">${percentage}%</span></td>
+                    <td>${avgPerMonth}</td>
+                    <td><span class="badge badge-success">Ativo</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateCharts() {
+            updateTrendChart();
+            updateQueueChart();
+            updateTypeChart();
+            updatePriorityChart();
+        }
+
+        function updateTrendChart() {
+            const year = document.getElementById('yearFilter').value;
+            let dataForChart = currentData;
+            
+            if (year) {
+                dataForChart = currentData.filter(row => 
+                    row[dateColumn] && 
+                    !isNaN(row[dateColumn].getTime()) &&
+                    row[dateColumn].getFullYear().toString() === year
+                );
+            }
+
+            const monthlyData = {};
+            dataForChart.forEach(row => {
+                if (row[dateColumn] && !isNaN(row[dateColumn].getTime())) {
+                    const key = row[dateColumn].getFullYear() + '-' + 
+                        String(row[dateColumn].getMonth() + 1).padStart(2, '0');
+                    monthlyData[key] = (monthlyData[key] || 0) + 1;
+                }
+            });
+
+            const labels = Object.keys(monthlyData).sort();
+            const data = labels.map(k => monthlyData[k]);
+            const formattedLabels = labels.map(k => {
+                const [yearVal, month] = k.split('-');
+                return monthNames[parseInt(month) - 1].substring(0, 3) + '/' + yearVal.substring(2);
+            });
+
+            destroyChart('trendChart');
+            const ctx = document.getElementById('trendChart').getContext('2d');
+            chartInstances['trendChart'] = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: formattedLabels,
+                    datasets: [{
+                        label: 'Chamados',
+                        data: data,
+                        borderColor: 'var(--primary)',
+                        backgroundColor: 'rgba(30, 64, 175, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: 'var(--primary)',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(0,0,0,0.05)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateQueueChart() {
+            const queueData = {};
+            currentData.forEach(row => {
+                const queue = row[queueColumn] || 'Sem classificação';
+                queueData[queue] = (queueData[queue] || 0) + 1;
+            });
+
+            const labels = Object.keys(queueData).sort();
+            const data = labels.map(k => queueData[k]);
+            const colors = [
+                '#1e40af', '#f97316', '#16a34a', '#dc2626', '#0891b2',
+                '#8b5cf6', '#ea580c', '#06b6d4', '#ec4899', '#f59e0b'
+            ];
+
+            destroyChart('queueChart');
+            const ctx = document.getElementById('queueChart').getContext('2d');
+            chartInstances['queueChart'] = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Chamados',
+                        data: data,
+                        backgroundColor: colors.slice(0, labels.length),
+                        borderRadius: 8,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(0,0,0,0.05)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateTypeChart() {
+            const typeData = {};
+            currentData.forEach(row => {
+                const type = row[typeColumn] || 'Não classificado';
+                typeData[type] = (typeData[type] || 0) + 1;
+            });
+
+            const labels = Object.keys(typeData);
+            const data = labels.map(k => typeData[k]);
+            const colors = ['#1e40af', '#f97316', '#16a34a', '#dc2626', '#0891b2',
+                '#8b5cf6', '#ea580c', '#06b6d4'];
+
+            destroyChart('typeChart');
+            const ctx = document.getElementById('typeChart').getContext('2d');
+            chartInstances['typeChart'] = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors.slice(0, labels.length),
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { padding: 15 } }
+                    }
+                }
+            });
+        }
+
+        function updatePriorityChart() {
+            const priorityData = {};
+            currentData.forEach(row => {
+                const priority = row[priorityColumn] || 'Não definida';
+                priorityData[priority] = (priorityData[priority] || 0) + 1;
+            });
+
+            const labels = Object.keys(priorityData);
+            const data = labels.map(k => priorityData[k]);
+            const priorityColors = {
+                'P1': '#dc2626', 'P2': '#f97316', 'P3': '#eab308',
+                'P4': '#16a34a', 'P5': '#0891b2',
+                '1 - Crítica': '#dc2626', '2 - Alta': '#f97316',
+                '3 - Média': '#eab308', '4 - Baixa': '#16a34a'
+            };
+
+            const colors = labels.map(l => priorityColors[l] || '#6b7280');
+
+            destroyChart('priorityChart');
+            const ctx = document.getElementById('priorityChart').getContext('2d');
+            chartInstances['priorityChart'] = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors,
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { padding: 15 } }
+                    }
+                }
+            });
+        }
+
+        function updateComparison() {
+            const year = document.getElementById('yearFilter').value;
+            const queue = document.getElementById('queueFilter').value;
+            const type = document.getElementById('typeFilter').value;
+            
+            if (!year) {
+                document.getElementById('comparisonMetrics').innerHTML = 
+                    '<div class="alert alert-info">Selecione um ano para ver a comparação com o período anterior</div>';
+                destroyChart('comparisonChart');
+                return;
+            }
+
+            const selectedYear = parseInt(year);
+            const previousYear = selectedYear - 1;
+
+            const currentYearData = allData.filter(row => {
+                if (!row[dateColumn] || isNaN(row[dateColumn].getTime())) return false;
+                if (row[dateColumn].getFullYear() !== selectedYear) return false;
+                
+                const rowQueue = row[queueColumn] || '';
+                const rowType = row[typeColumn] || '';
+                
+                if (queue && rowQueue !== queue) return false;
+                if (type && rowType !== type) return false;
+                
+                return true;
+            });
+
+            const previousYearData = allData.filter(row => {
+                if (!row[dateColumn] || isNaN(row[dateColumn].getTime())) return false;
+                if (row[dateColumn].getFullYear() !== previousYear) return false;
+                
+                const rowQueue = row[queueColumn] || '';
+                const rowType = row[typeColumn] || '';
+                
+                if (queue && rowQueue !== queue) return false;
+                if (type && rowType !== type) return false;
+                
+                return true;
+            });
+
+            const currentCount = currentYearData.length;
+            const previousCount = previousYearData.length;
+            const change = previousCount > 0 ? ((currentCount - previousCount) / previousCount * 100).toFixed(1) : (currentCount > 0 ? 100 : 0);
+            const changeDir = change >= 0 ? 'up' : 'down';
+
+            const currentServices = {};
+            const previousServices = {};
+
+            currentYearData.forEach(row => {
+                const service = row[serviceColumn] || 'Não classificado';
+                currentServices[service] = (currentServices[service] || 0) + 1;
+            });
+
+            previousYearData.forEach(row => {
+                const service = row[serviceColumn] || 'Não classificado';
+                previousServices[service] = (previousServices[service] || 0) + 1;
+            });
+
+            const allServices = [...new Set([...Object.keys(currentServices), ...Object.keys(previousServices)])];
+            const currentChartData = allServices.map(s => currentServices[s] || 0);
+            const previousChartData = allServices.map(s => previousServices[s] || 0);
+
+            destroyChart('comparisonChart');
+            const ctx = document.getElementById('comparisonChart').getContext('2d');
+            chartInstances['comparisonChart'] = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: allServices,
+                    datasets: [
+                        {
+                            label: selectedYear,
+                            data: currentChartData,
+                            backgroundColor: 'rgba(30, 64, 175, 0.8)',
+                            borderRadius: 6
+                        },
+                        {
+                            label: previousYear,
+                            data: previousChartData,
+                            backgroundColor: 'rgba(107, 114, 128, 0.6)',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top' }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(0,0,0,0.05)' }
+                        }
+                    }
+                }
+            });
+
+            const metricsHTML = `
+                <div class="comparison-item ${changeDir}">
+                    <div class="comparison-label">Total ${selectedYear}</div>
+                    <div class="comparison-value">${currentCount}</div>
+                    <div class="comparison-change">${changeDir === 'up' ? '📈' : '📉'} ${Math.abs(change)}% ${changeDir === 'up' ? 'acima' : 'abaixo'}</div>
+                </div>
+                <div class="comparison-item">
+                    <div class="comparison-label">Total ${previousYear}</div>
+                    <div class="comparison-value">${previousCount}</div>
+                </div>
+                <div class="comparison-item">
+                    <div class="comparison-label">Diferença Absoluta</div>
+                    <div class="comparison-value">${currentCount - previousCount}</div>
+                </div>
+            `;
+
+            document.getElementById('comparisonMetrics').innerHTML = metricsHTML;
+
+            const tbody = document.getElementById('serviceTableBody');
+            tbody.innerHTML = '';
+
+            allServices.forEach(service => {
+                const curr = currentServices[service] || 0;
+                const prev = previousServices[service] || 0;
+                const growth = prev > 0 ? ((curr - prev) / prev * 100).toFixed(1) : (curr > 0 ? 100 : 0);
+                const trendIcon = growth >= 0 ? '📈' : '📉';
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${service}</strong></td>
+                    <td>${curr}</td>
+                    <td><span class="badge ${growth >= 0 ? 'badge-warning' : 'badge-success'}">${growth}%</span></td>
+                    <td>${trendIcon} ${growth >= 0 ? 'Aumento' : 'Redução'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateSLA() {
+            const violated = currentData.filter(row => {
+                const sla = row[slaColumn];
+                return sla === true || sla === 'True' || sla === 'true' || sla === 'Sim' || sla === 'Yes';
+            }).length;
+
+            const compliant = currentData.length - violated;
+            const percentage = currentData.length > 0 ? ((compliant / currentData.length) * 100).toFixed(1) : 0;
+
+            document.getElementById('slaViolated').textContent = violated;
+            document.getElementById('slaCompliant').textContent = compliant;
+            document.getElementById('slaPercentage').textContent = percentage + '%';
+
+            let totalDuration = 0;
+            let countDuration = 0;
+            currentData.forEach(row => {
+                const duration = parseFloat(row[durationColumn]);
+                if (!isNaN(duration) && duration > 0) {
+                    totalDuration += duration;
+                    countDuration++;
+                }
+            });
+
+            const avgResolution = countDuration > 0 ? (totalDuration / countDuration).toFixed(0) : 0;
+            document.getElementById('avgResolution').textContent = avgResolution;
+
+            const queueSLA = {};
+            currentData.forEach(row => {
+                const queue = row[queueColumn] || 'Sem classificação';
+                if (!queueSLA[queue]) queueSLA[queue] = { compliant: 0, violated: 0 };
+                
+                const isSLAViolated = row[slaColumn] === true || 
+                    row[slaColumn] === 'True' || 
+                    row[slaColumn] === 'true';
+                
+                if (isSLAViolated) {
+                    queueSLA[queue].violated++;
+                } else {
+                    queueSLA[queue].compliant++;
+                }
+            });
+
+            const queueNames = Object.keys(queueSLA);
+            const compliantData = queueNames.map(q => {
+                const total = queueSLA[q].compliant + queueSLA[q].violated;
+                return total > 0 ? ((queueSLA[q].compliant / total) * 100).toFixed(1) : 0;
+            });
+
+            destroyChart('slaComplianceChart');
+            const ctx = document.getElementById('slaComplianceChart').getContext('2d');
+            chartInstances['slaComplianceChart'] = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: queueNames,
+                    datasets: [{
+                        label: '% Conformidade SLA',
+                        data: compliantData,
+                        backgroundColor: compliantData.map(val => val >= 80 ? '#16a34a' : (val >= 60 ? '#f97316' : '#dc2626')),
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            max: 100,
+                            grid: { color: 'rgba(0,0,0,0.05)' }
+                        }
+                    }
+                }
+            });
+
+            const impactData = {};
+            currentData.forEach(row => {
+                const impact = row[impactColumn] || 'Nenhum(a)';
+                impactData[impact] = (impactData[impact] || 0) + 1;
+            });
+
+            const impactLabels = Object.keys(impactData);
+            const impactValues = impactLabels.map(k => impactData[k]);
+            const impactColors = {
+                '1 - Crítica': '#dc2626', '2 - Alta': '#f97316', '2 - Medium': '#f97316',
+                '3 - Média': '#eab308', '3 - Medium': '#eab308', '3 - Low': '#16a34a',
+                '4 - Baixo(a)': '#0891b2', 'Nenhum(a)': '#6b7280', 'nan': '#d1d5db'
+            };
+
+            const impactChartColors = impactLabels.map(l => impactColors[l] || '#9ca3af');
+
+            destroyChart('impactChart');
+            const ctxImpact = document.getElementById('impactChart').getContext('2d');
+            chartInstances['impactChart'] = new Chart(ctxImpact, {
+                type: 'bar',
+                data: {
+                    labels: impactLabels,
+                    datasets: [{
+                        label: 'Quantidade',
+                        data: impactValues,
+                        backgroundColor: impactChartColors,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(0,0,0,0.05)' }
+                        }
+                    }
+                }
+            });
+
+            const serviceImpact = {};
+            currentData.forEach(row => {
+                const service = row[serviceColumn] || 'Não classificado';
+                const impact = row[impactColumn] || 'Nenhum(a)';
+                
+                if (!serviceImpact[service]) {
+                    serviceImpact[service] = { total: 0, critical: 0 };
+                }
+                
+                serviceImpact[service].total++;
+                if (impact.includes('Crítica') || impact.includes('Alta') || impact.includes('High') || impact === '1 - Crítica' || impact === '2 - Alta') {
+                    serviceImpact[service].critical++;
+                }
+            });
+
+            const tbody = document.getElementById('impactTableBody');
+            tbody.innerHTML = '';
+
+            Object.entries(serviceImpact)
+                .sort((a, b) => b[1].total - a[1].total)
+                .slice(0, 10)
+                .forEach(([service, data]) => {
+                    const criticalPercent = ((data.critical / data.total) * 100).toFixed(1);
+                    const impactLevel = data.critical > (data.total * 0.5) ? 'Alto' : 'Médio';
+                    const badgeColor = impactLevel === 'Alto' ? 'badge-danger' : 'badge-warning';
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${service}</strong></td>
+                        <td>${data.total}</td>
+                        <td><span class="badge badge-danger">${criticalPercent}%</span></td>
+                        <td>${impactLevel}</td>
+                        <td><span class="badge ${badgeColor}">Ativo</span></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+        }
+
+        function updateAnomalies() {
+            const container = document.getElementById('anomaliesContainer');
+            
+            const monthlyData = {};
+            allData.forEach(row => {
+                if (row[dateColumn] && !isNaN(row[dateColumn].getTime())) {
+                    const key = row[dateColumn].getFullYear() + '-' + 
+                        String(row[dateColumn].getMonth() + 1).padStart(2, '0');
+                    monthlyData[key] = (monthlyData[key] || 0) + 1;
+                }
+            });
+
+            const months = Object.keys(monthlyData).sort();
+            const values = months.map(m => monthlyData[m]);
+            
+            if (values.length < 2) {
+                container.innerHTML = '<div class="alert alert-info">Dados insuficientes para análise de anomalias</div>';
+                return;
+            }
+
+            const average = values.reduce((a, b) => a + b) / values.length;
+            const stdDev = Math.sqrt(values.reduce((sq, n) => sq + Math.pow(n - average, 2), 0) / values.length);
+
+            let anomalies = [];
+            months.forEach((month, idx) => {
+                const value = values[idx];
+                const zScore = (value - average) / stdDev;
+                
+                if (Math.abs(zScore) > 2) {
+                    const [year, monthNum] = month.split('-');
+                    const monthName = monthNames[parseInt(monthNum) - 1];
+                    const isHigh = value > average;
+                    
+                    anomalies.push({
+                        month: `${monthName} de ${year}`,
+                        value: value,
+                        expected: average.toFixed(0),
+                        zscore: zScore.toFixed(2),
+                        type: isHigh ? 'PICO' : 'QUEDA',
+                        severity: Math.abs(zScore) > 3 ? 'critical' : 'warning'
+                    });
+                }
+            });
+
+            if (anomalies.length === 0) {
+                container.innerHTML = '<div class="alert alert-success">✓ Nenhuma anomalia detectada. Padrão de chamados normal.</div>';
+                return;
+            }
+
+            let html = '<h3 style="font-size: 16px; margin-bottom: 20px; color: var(--primary-dark); font-weight: 700;">⚠️ Anomalias Detectadas</h3>';
+            
+            anomalies.forEach(anomaly => {
+                const levelClass = anomaly.severity === 'critical' ? 'anomaly-critical' : 'anomaly-warning';
+                html += `
+                    <div class="anomaly-item">
+                        <div>
+                            <span class="anomaly-level ${levelClass}">${anomaly.severity === 'critical' ? '🔴 CRÍTICO' : '🟠 AVISO'} - ${anomaly.type}</span>
+                            <p style="margin: 10px 0; color: var(--neutral-dark); font-weight: 600;">${anomaly.month}</p>
+                            <p style="margin: 5px 0; color: var(--neutral); font-size: 13px;">
+                                Chamados registrados: <strong>${anomaly.value}</strong> (esperado: ${anomaly.expected})
+                            </p>
+                            <p style="margin: 5px 0; color: var(--neutral); font-size: 13px;">
+                                Desvio padrão: <strong>${anomaly.zscore}σ</strong>
+                            </p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function destroyChart(chartId) {
+            if (chartInstances[chartId]) {
+                chartInstances[chartId].destroy();
+                delete chartInstances[chartId];
+            }
+        }
+
+        function resetFilters() {
+            document.getElementById('yearFilter').value = '';
+            document.getElementById('monthFilter').value = '';
+            document.getElementById('queueFilter').value = '';
+            document.getElementById('typeFilter').value = '';
+            applyFilters();
+        }
+
+        function switchTab(tabName, ev) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            if (ev) ev.target.classList.add('active');
+        }
+
+        function showAlert(message, type) {
+            const container = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type} fade-in`;
+            alert.textContent = message;
+            container.innerHTML = '';
+            container.appendChild(alert);
+            
+            setTimeout(() => {
+                alert.style.opacity = '0';
+                setTimeout(() => alert.remove(), 300);
+            }, 5000);
+        }
+
+        function exportToPDF() {
+            try {
+                const element = document.getElementById('filtersSection');
+                
+                if (!element) {
+                    showAlert('Erro: Seção de filtros não encontrada', 'error');
+                    return;
+                }
+
+                showAlert('Gerando PDF... Aguarde', 'info');
+
+                const opt = {
+                    margin: [10, 10, 10, 10],
+                    filename: `relatorio-chamados-${new Date().toISOString().split('T')[0]}.pdf`,
+                    image: { type: 'jpeg', quality: 0.95 },
+                    html2canvas: { 
+                        scale: 2, 
+                        useCORS: true, 
+                        logging: false,
+                        backgroundColor: '#ffffff'
+                    },
+                    jsPDF: { 
+                        orientation: 'landscape', 
+                        unit: 'mm', 
+                        format: 'a4'
+                    }
+                };
+                
+                // Clonar elemento para não afetar a página
+                const cloned = element.cloneNode(true);
+                
+                // Remover elementos desnecessários
+                cloned.querySelectorAll('.btn').forEach(el => el.style.display = 'none');
+                cloned.querySelectorAll('.filter-actions').forEach(el => el.style.display = 'none');
+                
+                html2pdf()
+                    .set(opt)
+                    .from(cloned)
+                    .save()
+                    .then(() => {
+                        showAlert('✅ PDF exportado com sucesso!', 'success');
+                    })
+                    .catch(err => {
+                        console.error('Erro ao gerar PDF:', err);
+                        // Fallback para impressão
+                        showAlert('⚠️ Não foi possível gerar PDF. Use o botão Imprimir (Ctrl+P) para salvar como PDF', 'warning');
+                    });
+                    
+            } catch (error) {
+                console.error('Erro na exportação:', error);
+                showAlert('Erro: ' + error.message + '. Use Ctrl+P para imprimir', 'error');
+            }
+        }
+
+        function printDashboard() {
+            // Ocultar filtros na impressão
+            const filterSection = document.querySelector('.filters-section');
+            const originalDisplay = filterSection.style.display;
+            filterSection.style.display = 'none';
+            
+            // Abrir diálogo de impressão
+            window.print();
+            
+            // Restaurar visibilidade
+            setTimeout(() => {
+                filterSection.style.display = originalDisplay;
+            }, 100);
+            
+            showAlert('💡 Dica: Escolha "Salvar como PDF" na impressora para gerar PDF', 'info');
+        }
+    </script>
+
+
+</body></html>
